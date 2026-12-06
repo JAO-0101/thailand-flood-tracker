@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TFT - Thailand Flood Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-white overflow-x-hidden">
+
+  <!-- พื้นหลังแผนที่ลมและพายุแบบเคลื่อนไหวจริง (Windy) -->
+  <div class="fixed inset-0 z-0 pointer-events-none">
+    <iframe
+      class="w-full h-full scale-105"
+      src="https://embed.windy.com/embed2.html?lat=13.756&lon=100.502&detailLat=13.756&detailLon=100.502&width=100%25&height=100%25&zoom=6&level=surface&overlay=wind&product=ecmwf&menu=&message=&marker=&calendar=now&pressure=true&type=map&location=coordinates&detail=&metricWind=km%2Fh&metricTemp=%C2%B0C&radarRange=-1"
+      frameborder="0"
+    ></iframe>
+    <!-- ฟิลเตอร์สีมืดบางๆ ให้ตัวหนังสืออ่านง่าย -->
+    <div class="absolute inset-0 bg-gradient-to-b from-slate-950/75 via-slate-900/50 to-slate-950/90"></div>
+  </div>
+
+  <!-- เลเยอร์เนื้อหาหลัก -->
+  <div class="relative z-10 min-h-screen flex flex-col justify-between">
+
+    <!-- แถบเมนูด้านบน (Navbar) -->
+    <header class="w-full bg-slate-950/50 backdrop-blur-md border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <a href="index.html" class="flex items-center gap-3">
+          <img src="./logo.png" alt="logo"
+            class="w-9 h-9 rounded-lg object-cover bg-white shrink-0">
+          <div>
+            <div class="font-bold text-lg leading-none text-white">TFT</div>
+            <div class="text-[11px] text-slate-300">Thailand Flood Tracker</div>
+          </div>
+        </a>
+
+        <nav aria-label="เบอร์ฉุกเฉิน" class="hidden md:flex items-center gap-2.5 text-sm text-slate-200 select-none">
+  <span class="text-xs font-medium tracking-wide text-slate-300/90 mr-0.5">เบอร์ฉุกเฉิน</span>
+
+  <!-- 1784 ปภ. -->
+  <a href="tel:1784"
+    class="group relative overflow-hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-sky-400/20 hover:border-sky-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_14px_rgba(2,6,23,0.65)] transition duration-200">
+    <!-- ลวดลายเส้นเรขาคณิตบางละเอียดแบบเรียบง่าย -->
+    <span aria-hidden="true" class="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/40 to-transparent"></span>
+    <svg aria-hidden="true" viewBox="0 0 120 24" class="pointer-events-none absolute inset-0 w-full h-full opacity-20 group-hover:opacity-35 transition">
+      <line x1="0" y1="20" x2="120" y2="4" stroke="#38bdf8" stroke-width="0.75" stroke-dasharray="3 3" />
+      <circle cx="104" cy="7" r="2" fill="#38bdf8" />
+    </svg>
+    <span class="relative font-extrabold text-sky-400 tracking-tight">1784</span>
+    <span class="relative text-xs text-slate-300">ปภ.</span>
+  </a>
+
+  <!-- 1669 เจ็บป่วยฉุกเฉิน -->
+  <a href="tel:1669"
+    class="group relative overflow-hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-sky-400/20 hover:border-sky-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_14px_rgba(2,6,23,0.65)] transition duration-200">
+    <span aria-hidden="true" class="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/40 to-transparent"></span>
+    <svg aria-hidden="true" viewBox="0 0 140 24" class="pointer-events-none absolute inset-0 w-full h-full opacity-20 group-hover:opacity-35 transition">
+      <line x1="0" y1="20" x2="140" y2="4" stroke="#38bdf8" stroke-width="0.75" stroke-dasharray="3 3" />
+      <circle cx="122" cy="7" r="2" fill="#38bdf8" />
+    </svg>
+    <span class="relative font-extrabold text-sky-400 tracking-tight">1669</span>
+    <span class="relative text-xs text-slate-300">เจ็บป่วยฉุกเฉิน</span>
+  </a>
+
+  <!-- 191 ตำรวจ -->
+  <a href="tel:191"
+    class="group relative overflow-hidden inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-b from-slate-900/95 to-slate-950/95 border border-sky-400/20 hover:border-sky-400/50 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_4px_14px_rgba(2,6,23,0.65)] transition duration-200">
+    <span aria-hidden="true" class="pointer-events-none absolute inset-x-2 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/40 to-transparent"></span>
+    <svg aria-hidden="true" viewBox="0 0 120 24" class="pointer-events-none absolute inset-0 w-full h-full opacity-20 group-hover:opacity-35 transition">
+      <line x1="0" y1="20" x2="120" y2="4" stroke="#38bdf8" stroke-width="0.75" stroke-dasharray="3 3" />
+      <circle cx="104" cy="7" r="2" fill="#38bdf8" />
+    </svg>
+    <span class="relative font-extrabold text-sky-400 tracking-tight">191</span>
+    <span class="relative text-xs text-slate-300">ตำรวจ</span>
+  </a>
+</nav>
+
+        <a href="map.html" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-sm px-4 py-2 rounded-lg transition shadow-lg shadow-sky-500/25">
+          เข้าสู่แผนที่ ➔
+        </a>
+      </div>
+    </header>
+
+    <!-- เนื้อหาตรงกลาง (Hero) -->
+    <main class="max-w-4xl mx-auto px-4 py-12 text-center">
+      <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-900/70 border border-sky-400/30 backdrop-blur-md text-xs sm:text-sm text-sky-300 mb-6">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>อัปเดตสภาพอากาศ กระแสลม และจุดน้ำท่วมแบบเรียลไทม์</span>
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight mb-5 drop-shadow-lg">
+        แผนที่อุทกภัย<span class="text-sky-400">ประเทศไทย</span>
+      </h1>
+
+      <p class="text-slate-200 text-xl sm:text-4xl max-w-2xl mx-auto mb-9 font-bold leading-relaxed drop-shadow">
+       <span class="text-sky-400">Thailand</span>
+       <span class="text-white">Flood Tracker</span>
+      </p>
+
+      <div class="flex flex-wrap justify-center gap-4">
+        <div class="group relative w-full sm:w-80 h-36 rounded-2xl overflow-hidden bg-slate-900 border border-sky-400/35 hover:border-sky-400 shadow-xl shadow-sky-500/20 transition duration-200 text-left select-none">
+  <!-- แผนที่จริงของโลก เน้นประเทศไทย -->
+  <iframe
+    title="แผนที่ประเทศไทยจำลองขนาดเล็ก"
+    src="https://www.openstreetmap.org/export/embed.html?bbox=92.5%2C5.2%2C108.5%2C21.2&layer=mapnik&marker=13.7563%2C100.5018"
+    class="pointer-events-none w-[165%] h-[160%] -ml-[30%] -mt-[22%] invert hue-rotate-180 brightness-90 contrast-110 saturate-75 group-hover:scale-105 transition duration-300"
+    loading="lazy"
+    referrerpolicy="no-referrer-when-downgrade"
+  ></iframe>
+
+  <!-- เลเยอร์ไล่ระดับและลิงก์กดไปหน้า map.html -->
+  <a href="map.html"
+    class="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/95 via-slate-950/35 to-slate-950/15 p-4 flex items-end justify-between gap-2">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-sky-300 bg-slate-950/80 border border-sky-400/35 px-2.5 py-0.5 rounded-full mb-1.5 backdrop-blur-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        อิงจากข้อมูลจริง
+      </span>
+      <div class="font-bold text-sm sm:text-base text-white leading-snug drop-shadow">
+        เปิดแผนที่ขนาดใหญ่
+      </div>
+    </div>
+    <span class="w-8 h-8 rounded-lg bg-sky-500 group-hover:bg-sky-400 text-slate-950 font-bold flex items-center justify-center shrink-0 shadow-md transition">
+      ➔
+    </span>
+  </a>
+</div>
+<!-- ปุ่ม 2: ศูนย์พักพิงชั่วคราว (ซูมตัดขอบดำให้เต็มช่อง) -->
+<div class="group relative w-full sm:w-80 h-36 rounded-2xl overflow-hidden bg-slate-900 border border-sky-400/35 hover:border-sky-400 shadow-xl shadow-sky-500/20 transition duration-200 text-left select-none">
+  <img
+    src="./ko2.png"
+    alt="บรรยากาศศูนย์พักพิงชั่วคราว"
+    class="w-full h-full object-cover object-center scale-[1.34] group-hover:scale-[1.42] transition duration-300"
+  />
+
+  <a href="https://shelter.disaster.go.th" target="_blank" rel="noopener noreferrer"
+    class="absolute inset-0 z-10 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent p-4 flex items-end justify-between gap-2">
+    <div>
+      <span class="inline-flex items-center gap-1.5 text-[11px] font-medium text-sky-300 bg-slate-950/80 border border-sky-400/35 px-2.5 py-0.5 rounded-full mb-1.5 backdrop-blur-sm">
+        <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+        ปภ.ศูนย์พักพิง
+      </span>
+      <div class="font-bold text-sm sm:text-base text-white leading-snug drop-shadow">
+        ศูนย์พักพิงชั่วคราว
+      </div>
+    </div>
+    <span class="w-8 h-8 rounded-lg bg-sky-500 group-hover:bg-sky-400 text-slate-950 font-bold flex items-center justify-center shrink-0 shadow-md transition">
+      ➔
+    </span>
+  </a>
+</div>
+</a>
+</div>
+    </main>
+
+    <!-- แถบข้อมูลสรุปด้านล่าง -->
+    <footer class="max-w-5xl w-full mx-auto px-4 pb-8">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900/70 backdrop-blur-md border border-white/10 rounded-xl p-4 flex items-center gap-4">
+          <div class="text-3xl">🌧️</div>
+          <div>
+            <div class="font-semibold text-white">เรดาร์ฝน & กระแสลม</div>
+            <div class="text-xs text-slate-300">ซ้อนทับข้อมูลสภาพอากาศจริง</div>
+          </div>
+        </div>
+        <div class="bg-slate-900/70 backdrop-blur-md border border-white/10 rounded-xl p-4 flex items-center gap-4">
+          <div class="text-3xl">📍</div>
+          <div>
+            <div class="font-semibold text-white">จุดน้ำท่วมเรียลไทม์</div>
+            <div class="text-xs text-slate-300">แสดงระดับน้ำและพื้นที่เสี่ยง</div>
+          </div>
+        </div>
+        <div class="bg-slate-900/70 backdrop-blur-md border border-white/10 rounded-xl p-4 flex items-center gap-4">
+          <div class="text-3xl">🆘</div>
+          <div>
+            <div class="font-semibold text-white">แจ้งเหตุ / ขอความช่วยเหลือ</div>
+            <div class="text-xs text-slate-300">ปักหมุดพิกัดลงบนแผนที่ได้ทันที</div>
+          </div>
+        </div>
+      </div>
+    </footer>
+    <!-- กล่องอ้างอิงแหล่งข้อมูล เรียบหรู ไม่รก -->
+      <div class="relative overflow-hidden rounded-2xl bg-slate-950/75 backdrop-blur-md border border-sky-400/20 px-4 py-2.5 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <span aria-hidden="true" class="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-sky-300/40 to-transparent"></span>
+        <p class="relative text-[11px] sm:text-xs text-slate-300/95 leading-relaxed">
+          ข้อมูลจาก Windy.com (ECMWF) · สสน. ThaiWater · กรมชลประทาน · กฟผ. · กรมทรัพยากรน้ำ · MRC · GISTDA · กรมอุตุนิยมวิทยา · JMA · JTWC · NOAA · NASA · Open-Meteo · OpenStreetMap — ใช้ประกอบการเฝ้าระวัง ไม่ใช่ประกาศทางราชการ
+        </p>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
